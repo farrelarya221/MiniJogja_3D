@@ -12,6 +12,7 @@ import QuickReportModal from "@/components/sheets/QuickReportModal";
 import RoutePlannerSheet from "@/components/sheets/RoutePlannerSheet";
 import StopBoardSheet from "@/components/sheets/StopBoardSheet";
 import VehicleDetailCard from "@/components/sheets/VehicleDetailCard";
+import CctvSheet from "@/components/sheets/CctvSheet";
 
 const spring = { type: "spring", stiffness: 320, damping: 28 } as const;
 
@@ -118,6 +119,7 @@ export default function HudRoot() {
         {sheet === "vehicle" && <VehicleDetailCard key="vehicle" />}
         {sheet === "route" && <RoutePlannerSheet key="route" />}
         {sheet === "report" && <QuickReportModal key="report" />}
+        {sheet === "cctv" && <CctvSheet key="cctv" />}
       </AnimatePresence>
       <Toast />
     </>

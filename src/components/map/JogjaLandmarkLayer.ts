@@ -23,21 +23,21 @@ export function createLandmarkLayer() {
     return m;
   };
 
-  const whitePlaster = lambert(0xf8fafc);
-  const creamHeritage = lambert(0xfef3c7);
-  const roofTerracotta = lambert(0xb45309);
-  const darkSlate = lambert(0x334155);
-  const andesiteStone = lambert(0x64748b);
-  const andesiteDark = lambert(0x475569);
+  const whitePlaster = lambert(0xf4f1ea); // Putih gading lembut (Pal Putih)
+  const creamHeritage = lambert(0xede6d8); // Krem arsitektur kolonial lembut
+  const roofTerracotta = lambert(0x9e5b40); // Terakota genteng teduh (tidak mencolok)
+  const darkSlate = lambert(0x4b5563);
+  const andesiteStone = lambert(0x7c766e); // Batu andesit Merapi hangat
+  const andesiteDark = lambert(0x5f5a54);
   const goldMat = new THREE.MeshLambertMaterial({
-    color: 0xfbbf24,
-    emissive: 0xd97706,
-    emissiveIntensity: 0.35,
+    color: 0xdcb464,
+    emissive: 0xb8862d,
+    emissiveIntensity: 0.22,
   });
   const warmGlowMat = new THREE.MeshBasicMaterial({
-    color: 0xfde68a,
+    color: 0xf7dfb0,
     transparent: true,
-    opacity: 0.35,
+    opacity: 0.25,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,

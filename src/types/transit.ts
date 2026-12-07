@@ -3,7 +3,7 @@ export type Direction = "OUTBOUND" | "INBOUND";
 export type DataSource = "SCHEDULE" | "LIVE_GPS";
 export type ReportType = "CROWDED" | "DELAY" | "PASSED" | "DISRUPTION" | "NORMAL";
 export type CameraMode = "none" | "follow" | "heli" | "cab";
-export type SheetKind = "none" | "stop" | "vehicle" | "route" | "report";
+export type SheetKind = "none" | "stop" | "vehicle" | "route" | "report" | "cctv";
 export type ThemePref = "auto" | "day" | "night";
 export type ModeFilter = "ALL" | Mode;
 

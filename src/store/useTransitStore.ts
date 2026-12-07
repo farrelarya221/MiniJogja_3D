@@ -28,6 +28,8 @@ interface TransitState {
   sheet: SheetKind;
   selectedStopId: string | null;
   selectedVehicleId: string | null;
+  selectedCctvId: string | null;
+  showCctv: boolean;
   cameraMode: CameraMode;
   routeResult: RouteOption | null;
   toast: string | null;
@@ -47,6 +49,8 @@ interface TransitState {
   setClock: (label: string, isDay: boolean) => void;
   openStop: (id: string) => void;
   openVehicle: (id: string) => void;
+  openCctv: (id: string) => void;
+  setShowCctv: (v: boolean) => void;
   openSheet: (s: SheetKind) => void;
   closeSheet: () => void;
   setCameraMode: (m: CameraMode) => void;
@@ -72,6 +76,8 @@ export const useTransitStore = create<TransitState>((set) => ({
   sheet: "none",
   selectedStopId: null,
   selectedVehicleId: null,
+  selectedCctvId: null,
+  showCctv: true,
   cameraMode: "none",
   routeResult: null,
   toast: null,
@@ -99,8 +105,11 @@ export const useTransitStore = create<TransitState>((set) => ({
   setClock: (clockLabel, isDay) => set({ clockLabel, isDay }),
   openStop: (id) => set({ sheet: "stop", selectedStopId: id, selectedVehicleId: null, cameraMode: "none" }),
   openVehicle: (id) => set({ sheet: "vehicle", selectedVehicleId: id, selectedStopId: null, cameraMode: "none" }),
+  openCctv: (id) => set({ sheet: "cctv", selectedCctvId: id, selectedVehicleId: null, cameraMode: "none" }),
+  setShowCctv: (showCctv) => set({ showCctv }),
   openSheet: (sheet) => set({ sheet }),
-  closeSheet: () => set({ sheet: "none", selectedStopId: null, selectedVehicleId: null, cameraMode: "none" }),
+  closeSheet: () =>
+    set({ sheet: "none", selectedStopId: null, selectedVehicleId: null, selectedCctvId: null, cameraMode: "none" }),
   setCameraMode: (cameraMode) => set({ cameraMode }),
   setRouteResult: (routeResult) => set({ routeResult }),
   showToast: (toast) => set({ toast }),

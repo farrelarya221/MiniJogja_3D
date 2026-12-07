@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, LocateFixed, SunMoon } from "lucide-react";
+import { Cctv, Compass, LocateFixed, SunMoon } from "lucide-react";
 import { getMap } from "@/lib/geo/mapRef";
 import { useTransitStore } from "@/store/useTransitStore";
 
@@ -11,6 +11,8 @@ export default function MapActionButtons() {
   const setTheme = useTransitStore((s) => s.setTheme);
   const setUserLocation = useTransitStore((s) => s.setUserLocation);
   const showToast = useTransitStore((s) => s.showToast);
+  const showCctv = useTransitStore((s) => s.showCctv);
+  const setShowCctv = useTransitStore((s) => s.setShowCctv);
 
   const locate = () => {
     if (!navigator.geolocation) return showToast("Browser kamu belum mendukung lokasi.");
@@ -47,6 +49,16 @@ export default function MapActionButtons() {
       </button>
       <button className={btn} onClick={() => setTheme(nextTheme)} aria-label={`Tema: ${themeLabel}`} title={`Tema: ${themeLabel}`}>
         <SunMoon className="h-4 w-4" />
+      </button>
+      <button
+        className={btn}
+        onClick={() => setShowCctv(!showCctv)}
+        aria-pressed={showCctv}
+        aria-label={showCctv ? "Sembunyikan titik CCTV" : "Tampilkan titik CCTV"}
+        title="Titik CCTV"
+        style={showCctv ? { background: "#F97316", color: "#fff", borderColor: "#F97316" } : undefined}
+      >
+        <Cctv className="h-4 w-4" />
       </button>
     </div>
   );

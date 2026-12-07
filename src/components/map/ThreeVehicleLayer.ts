@@ -28,10 +28,12 @@ const kindOf = (m: Mode): Kind => (m === "KRL" ? "KRL" : m === "KA_BANDARA" ? "Y
 export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { dispose(): void } {
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
-  const ambient = new THREE.AmbientLight(0xffffff, 1);
-  const sun = new THREE.DirectionalLight(0xffffff, 1);
-  sun.position.set(-0.5, -0.7, 1);
-  scene.add(ambient, sun);
+  // HemisphereLight memberi gradasi langit (atas) & pantulan tanah hangat (bawah) yang lembut
+  const hemi = new THREE.HemisphereLight(0xf1f5f9, 0xd6d3cd, 0.95);
+  hemi.position.set(0, 0, 1);
+  const sun = new THREE.DirectionalLight(0xfffaf0, 0.9);
+  sun.position.set(-0.45, -0.65, 1.1);
+  scene.add(hemi, sun);
 
   const beacons = createBeaconLayer();
   const rain = createRainLayer();
@@ -142,10 +144,12 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
       }
       const simSec = getSimSeconds();
       const look = solarLook(simSec, st.theme);
-      ambient.intensity = look.ambient;
+      hemi.intensity = look.ambient;
+      hemi.color.setHex(look.hemiSky);
+      hemi.groundColor.setHex(look.hemiGround);
       sun.intensity = look.sun;
       sun.color.setHex(look.sunColor);
-      beamMat.opacity = look.night * 0.3;
+      beamMat.opacity = look.night * 0.28;
 
       mergeAndSmooth(computeVehicles(simSec, delays), Object.values(st.pings), Date.now(), dt, vehicleRegistry);
       st.setActiveCount(vehicleRegistry.size);

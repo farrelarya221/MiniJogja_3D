@@ -7,6 +7,7 @@ import { setMapInstance } from "@/lib/geo/mapRef";
 import { getSimSeconds } from "@/lib/time/timeEngine";
 import { solarLook, type SolarLook } from "@/lib/time/solar";
 import { LANDMARKS, NETS, NET_BY_ID, ROUTES, STOPS } from "@/lib/transit/network";
+import { CCTV_POINTS } from "@/data/seed/cctv";
 import { carPoses, pointAtKm } from "@/lib/transit/trainArticulation";
 import { vehicleRegistry } from "@/lib/transit/vehicleRegistry";
 import { useTransitStore } from "@/store/useTransitStore";
@@ -14,6 +15,18 @@ import { createVehicleLayer } from "./ThreeVehicleLayer";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const CENTER: [number, number] = [110.3658, -7.7903]; // Koridor Stasiun Tugu – Malioboro
+
+/** Tinggi gedung realistis: pakai tinggi asli OSM bila ada, atau variasi organik 5.2–10.2m untuk rumah 1–2 lantai. */
+const BUILDING_HEIGHT_EXPR: maplibregl.ExpressionSpecification = [
+  "coalesce",
+  ["get", "render_height"],
+  ["get", "height"],
+  ["+", 5.2, ["%", ["abs", ["to-number", ["id"], 4]], 6]],
+];
+
+function buildingColorExpr([low, mid, high]: [string, string, string]): maplibregl.ExpressionSpecification {
+  return ["interpolate", ["linear"], BUILDING_HEIGHT_EXPR, 5, low, 15, mid, 34, high];
+}
 
 type FC = GeoJSON.FeatureCollection;
 const EMPTY: FC = { type: "FeatureCollection", features: [] };
@@ -71,17 +84,13 @@ export default function TransitMap3D() {
         )?.layout?.["text-font"] ?? ["Noto Sans Regular"];
 
       const extrusions = layers.filter((l) => l.type === "fill-extrusion");
-      // 3D gedung: optimalkan layer bawaan OpenFreeMap atau tambahkan sendiri bila belum ada
+      // 3D gedung realistis: variasi tinggi alami + vertical ambient-occlusion gradient
       if (extrusions.length > 0) {
         for (const l of extrusions) {
           map.setLayerZoomRange(l.id, 13.5, 24);
-          map.setPaintProperty(l.id, "fill-extrusion-height", [
-            "coalesce",
-            ["get", "render_height"],
-            ["get", "height"],
-            9,
-          ]);
-          map.setPaintProperty(l.id, "fill-extrusion-opacity", 0.78);
+          map.setPaintProperty(l.id, "fill-extrusion-height", BUILDING_HEIGHT_EXPR);
+          map.setPaintProperty(l.id, "fill-extrusion-vertical-gradient", true);
+          map.setPaintProperty(l.id, "fill-extrusion-opacity", 0.92);
         }
       } else if (style.sources?.openmaptiles) {
         map.addLayer({
@@ -91,10 +100,11 @@ export default function TransitMap3D() {
           "source-layer": "building",
           minzoom: 13.5,
           paint: {
-            "fill-extrusion-color": "#dfe3ea",
-            "fill-extrusion-height": ["coalesce", ["get", "render_height"], ["get", "height"], 9],
+            "fill-extrusion-color": "#e5e2db",
+            "fill-extrusion-height": BUILDING_HEIGHT_EXPR,
             "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
-            "fill-extrusion-opacity": 0.78,
+            "fill-extrusion-vertical-gradient": true,
+            "fill-extrusion-opacity": 0.92,
           },
         });
       }
@@ -200,6 +210,48 @@ export default function TransitMap3D() {
         paint: { "text-color": "#fbbf24", "text-halo-color": "#0f172a", "text-halo-width": 1.6 },
       });
 
+      map.addSource("cctv", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: CCTV_POINTS.map((c) => ({
+            type: "Feature",
+            properties: { id: c.id, name: c.name, live: c.youtubeVideoId ? 1 : 0 },
+            geometry: { type: "Point", coordinates: [c.lng, c.lat] },
+          })),
+        },
+      });
+      map.addLayer({
+        id: "cctv-circle",
+        type: "circle",
+        source: "cctv",
+        minzoom: 12,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 4, 16, 8],
+          "circle-color": ["case", ["==", ["get", "live"], 1], "#EF4444", "#F97316"],
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2,
+          "circle-opacity": 0.95,
+        },
+      });
+      map.addLayer({
+        id: "cctv-label",
+        type: "symbol",
+        source: "cctv",
+        minzoom: 15,
+        layout: {
+          "text-field": ["concat", "CCTV · ", ["get", "name"]],
+          "text-font": labelFont,
+          "text-size": 10.5,
+          "text-offset": [0, 1.2],
+          "text-anchor": "top",
+        },
+        paint: { "text-color": "#fdba74", "text-halo-color": "#0f172a", "text-halo-width": 1.4 },
+      });
+      const cctvVis = store.getState().showCctv ? "visible" : "none";
+      map.setLayoutProperty("cctv-circle", "visibility", cctvVis);
+      map.setLayoutProperty("cctv-label", "visibility", cctvVis);
+
       map.addSource("route-highlight", { type: "geojson", data: EMPTY });
       map.addLayer({
         id: "route-highlight-casing",
@@ -244,27 +296,45 @@ export default function TransitMap3D() {
       applyFilter(store.getState().modeFilter);
     });
 
-    // ---- pencahayaan dinamis mengikuti fase jam WIB & scrubber ----
+    // ---- pencahayaan dinamis, arah bayangan matahari & kabut horizon ----
     let lastLookKey = "";
     const applyLook = (forceUpdate = false) => {
       const s = store.getState();
-      const lk = solarLook(getSimSeconds(), s.theme);
-      const key = `${lk.phase}:${s.theme}`;
+      const sim = getSimSeconds();
+      const lk = solarLook(sim, s.theme);
+      // Perbarui tiap perubahan fase atau tiap ~15 menit waktu simulasi untuk pergeseran sudut matahari
+      const sunBucket = Math.floor(sim / 900);
+      const key = `${lk.phase}:${s.theme}:${sunBucket}`;
       if (!forceUpdate && key === lastLookKey) return;
       lastLookKey = key;
       setLook(lk);
       document.documentElement.dataset.theme = lk.isDay ? "day" : "night";
       if (!readyRef.current) return;
-      map.setLight({ anchor: "map", color: lk.lightColor, intensity: lk.lightIntensity, position: [1.15, 210, 35] });
+      map.setSky(lk.skySpec);
+      map.setLight({
+        anchor: "map",
+        color: lk.lightColor,
+        intensity: lk.lightIntensity,
+        position: lk.lightPos,
+      });
       map.setPaintProperty("night-dim", "background-color", lk.dimColor);
       map.setPaintProperty("night-dim", "background-opacity", lk.dimOpacity);
+      const colorExpr = buildingColorExpr(lk.buildingPalette);
       for (const l of map.getStyle().layers ?? []) {
-        if (l.type === "fill-extrusion") map.setPaintProperty(l.id, "fill-extrusion-color", lk.buildingColor);
+        if (l.type === "fill-extrusion") {
+          map.setPaintProperty(l.id, "fill-extrusion-color", colorExpr);
+          map.setPaintProperty(l.id, "fill-extrusion-opacity", lk.buildingOpacity);
+        }
       }
     };
     const lightTimer = setInterval(() => applyLook(false), 1000);
     const unsubTheme = store.subscribe((s, p) => {
       if (s.theme !== p.theme) applyLook(true);
+      if (s.showCctv !== p.showCctv && readyRef.current) {
+        const v = s.showCctv ? "visible" : "none";
+        map.setLayoutProperty("cctv-circle", "visibility", v);
+        map.setLayoutProperty("cctv-label", "visibility", v);
+      }
     });
 
     const applyFilter = (m: string) => {
@@ -293,6 +363,18 @@ export default function TransitMap3D() {
           store.getState().showToast(`${lm.name} · ${lm.subtitle}`);
           return;
         }
+      }
+      const cctvHit = store.getState().showCctv
+        ? map.queryRenderedFeatures(bbox, { layers: ["cctv-circle"] })[0]
+        : undefined;
+      if (cctvHit?.properties?.id) {
+        store.getState().openCctv(String(cctvHit.properties.id));
+        map.flyTo({
+          center: (cctvHit.geometry as GeoJSON.Point).coordinates as [number, number],
+          zoom: Math.max(map.getZoom(), 16.5),
+          duration: 1200,
+        });
+        return;
       }
       const hit = map.queryRenderedFeatures(bbox, { layers: ["stops-circle"] })[0];
       if (hit?.properties?.id) {
@@ -327,11 +409,13 @@ export default function TransitMap3D() {
         map.flyTo({ center: [v.lng, v.lat], zoom: Math.max(map.getZoom(), 16), pitch: 60, duration: 1200, essential: true });
       } else {
         const sh = store.getState().sheet;
-        if (sh === "stop" || sh === "vehicle") store.getState().closeSheet();
+        if (sh === "stop" || sh === "vehicle" || sh === "cctv") store.getState().closeSheet();
       }
     });
     map.on("mouseenter", "stops-circle", () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", "stops-circle", () => (map.getCanvas().style.cursor = ""));
+    map.on("mouseenter", "cctv-circle", () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", "cctv-circle", () => (map.getCanvas().style.cursor = ""));
 
     const stopTracking = () => {
       if (store.getState().cameraMode !== "none") store.getState().setCameraMode("none");

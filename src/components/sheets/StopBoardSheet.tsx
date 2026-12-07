@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Cctv } from "lucide-react";
+import { nearestCctv } from "@/data/seed/cctv";
 import { countdown, timeAgo } from "@/lib/format";
 import { getSimSeconds } from "@/lib/time/timeEngine";
 import { nextDepartures } from "@/lib/transit/interpolator";
@@ -23,6 +25,7 @@ export default function StopBoardSheet() {
   const reports = useTransitStore((s) => s.reports);
   const upsert = useTransitStore((s) => s.upsertReport);
   const openSheet = useTransitStore((s) => s.openSheet);
+  const openCctv = useTransitStore((s) => s.openCctv);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export default function StopBoardSheet() {
         ? "Lumayan ramai—tetap waspada ya."
         : "Lumayan padat nih—siap-siap antre ya.";
   const dot = status === "ok" ? "#22C55E" : status === "busy" ? "#FACC15" : "#EF4444";
+  const nearCam = nearestCctv(stop.lng, stop.lat, 600);
 
   const feed = reports
     .filter((r) => r.stop_id === stop.id && Date.now() - Date.parse(r.created_at) < 30 * 60_000)
@@ -77,6 +81,18 @@ export default function StopBoardSheet() {
         <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: dot }} />
         {msg}
       </p>
+      {nearCam && (
+        <button
+          onClick={() => openCctv(nearCam.cctv.id)}
+          className="mb-3 flex w-full items-center gap-2 rounded-xl bg-[#F97316]/15 px-3 py-2 text-left text-[13px]"
+        >
+          <Cctv className="h-4 w-4 shrink-0 text-[#F97316]" />
+          <span className="min-w-0 flex-1 truncate">
+            Lihat CCTV terdekat: <strong>{nearCam.cctv.name}</strong>
+          </span>
+          <span className="muted num shrink-0 text-[11px]">{nearCam.distanceM}m</span>
+        </button>
+      )}
 
       <h3 className="muted pb-1 text-[11px] font-medium uppercase tracking-wider">Keberangkatan berikutnya</h3>
       <ul className="flex flex-col gap-1.5 pb-3">
