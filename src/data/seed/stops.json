@@ -1,0 +1,306 @@
+[
+ {
+  "id": "st-tugu",
+  "name": "Stasiun Yogyakarta (Tugu)",
+  "type": "STATION",
+  "lng": 110.362902,
+  "lat": -7.789057,
+  "isTransferHub": true
+ },
+ {
+  "id": "st-lempuyangan",
+  "name": "Stasiun Lempuyangan",
+  "type": "STATION",
+  "lng": 110.375397,
+  "lat": -7.790047,
+  "isTransferHub": true
+ },
+ {
+  "id": "st-maguwo",
+  "name": "Stasiun Maguwo",
+  "type": "STATION",
+  "lng": 110.437749,
+  "lat": -7.785001,
+  "isTransferHub": true
+ },
+ {
+  "id": "st-brambanan",
+  "name": "Stasiun Brambanan",
+  "type": "STATION",
+  "lng": 110.500395,
+  "lat": -7.75661,
+  "isTransferHub": true
+ },
+ {
+  "id": "st-srowot",
+  "name": "Stasiun Srowot",
+  "type": "STATION",
+  "lng": 110.548877,
+  "lat": -7.741594,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-klaten",
+  "name": "Stasiun Klaten",
+  "type": "STATION",
+  "lng": 110.602325,
+  "lat": -7.712752,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-ceper",
+  "name": "Stasiun Ceper",
+  "type": "STATION",
+  "lng": 110.675192,
+  "lat": -7.668759,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-delanggu",
+  "name": "Stasiun Delanggu",
+  "type": "STATION",
+  "lng": 110.706783,
+  "lat": -7.62206,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-gawok",
+  "name": "Stasiun Gawok",
+  "type": "STATION",
+  "lng": 110.744524,
+  "lat": -7.589441,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-purwosari",
+  "name": "Stasiun Purwosari",
+  "type": "STATION",
+  "lng": 110.795792,
+  "lat": -7.561587,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-balapan",
+  "name": "Stasiun Solo Balapan",
+  "type": "STATION",
+  "lng": 110.82096,
+  "lat": -7.556459,
+  "isTransferHub": true
+ },
+ {
+  "id": "st-jebres",
+  "name": "Stasiun Solo Jebres",
+  "type": "STATION",
+  "lng": 110.840406,
+  "lat": -7.562337,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-palur",
+  "name": "Stasiun Palur",
+  "type": "STATION",
+  "lng": 110.875263,
+  "lat": -7.568099,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-wates",
+  "name": "Stasiun Wates",
+  "type": "STATION",
+  "lng": 110.158006,
+  "lat": -7.859386,
+  "isTransferHub": false
+ },
+ {
+  "id": "st-yia",
+  "name": "Stasiun Bandara YIA",
+  "type": "STATION",
+  "lng": 110.060622,
+  "lat": -7.897135,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-prambanan",
+  "name": "Terminal Prambanan",
+  "type": "SHELTER",
+  "lng": 110.491695,
+  "lat": -7.754398,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-kalasan",
+  "name": "Halte Kalasan",
+  "type": "SHELTER",
+  "lng": 110.471171,
+  "lat": -7.766912,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-adisutjipto",
+  "name": "Halte Bandara Adisutjipto",
+  "type": "SHELTER",
+  "lng": 110.431621,
+  "lat": -7.783399,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-janti",
+  "name": "Halte Janti",
+  "type": "SHELTER",
+  "lng": 110.410566,
+  "lat": -7.783102,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-ambarrukmo",
+  "name": "Halte Ambarrukmo",
+  "type": "SHELTER",
+  "lng": 110.401669,
+  "lat": -7.782496,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-gejayan",
+  "name": "Halte UIN/Demangan",
+  "type": "SHELTER",
+  "lng": 110.391098,
+  "lat": -7.78308,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-sudirman",
+  "name": "Halte Sudirman",
+  "type": "SHELTER",
+  "lng": 110.375199,
+  "lat": -7.78298,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-tugujogja",
+  "name": "Halte Tugu Jogja",
+  "type": "SHELTER",
+  "lng": 110.366941,
+  "lat": -7.782883,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-malioboro1",
+  "name": "Halte Malioboro 1",
+  "type": "SHELTER",
+  "lng": 110.366079,
+  "lat": -7.790828,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-malioboro2",
+  "name": "Halte Malioboro 2",
+  "type": "SHELTER",
+  "lng": 110.365405,
+  "lat": -7.796201,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-tamanpintar",
+  "name": "Halte Taman Pintar",
+  "type": "SHELTER",
+  "lng": 110.36758,
+  "lat": -7.801455,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-jombor",
+  "name": "Terminal Jombor",
+  "type": "SHELTER",
+  "lng": 110.361502,
+  "lat": -7.746779,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-monjali",
+  "name": "Halte Monjali",
+  "type": "SHELTER",
+  "lng": 110.368863,
+  "lat": -7.749069,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-mmugm",
+  "name": "Halte Kaliurang/UGM",
+  "type": "SHELTER",
+  "lng": 110.377936,
+  "lat": -7.765152,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-ugm",
+  "name": "Halte Bundaran UGM",
+  "type": "SHELTER",
+  "lng": 110.375208,
+  "lat": -7.774479,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-kridosono",
+  "name": "Halte Kridosono",
+  "type": "SHELTER",
+  "lng": 110.374576,
+  "lat": -7.786708,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-gondomanan",
+  "name": "Halte Gondomanan",
+  "type": "SHELTER",
+  "lng": 110.368797,
+  "lat": -7.801497,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-jokteng",
+  "name": "Halte Jokteng Wetan",
+  "type": "SHELTER",
+  "lng": 110.369414,
+  "lat": -7.813869,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-giwangan",
+  "name": "Terminal Giwangan",
+  "type": "SHELTER",
+  "lng": 110.392124,
+  "lat": -7.834193,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-gedongkuning",
+  "name": "Halte Gedongkuning (JEC)",
+  "type": "SHELTER",
+  "lng": 110.402304,
+  "lat": -7.807394,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-jantibawah",
+  "name": "Halte Janti Selatan",
+  "type": "SHELTER",
+  "lng": 110.410118,
+  "lat": -7.789707,
+  "isTransferHub": false
+ },
+ {
+  "id": "sh-condongcatur",
+  "name": "Terminal Condongcatur",
+  "type": "SHELTER",
+  "lng": 110.396053,
+  "lat": -7.755391,
+  "isTransferHub": true
+ },
+ {
+  "id": "sh-kentungan",
+  "name": "Halte Kentungan",
+  "type": "SHELTER",
+  "lng": 110.383114,
+  "lat": -7.754686,
+  "isTransferHub": false
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "pl-0",
+  "name": "Malioboro",
+  "lng": 110.3659,
+  "lat": -7.7931
+ },
+ {
+  "id": "pl-1",
+  "name": "UGM (Bulaksumur)",
+  "lng": 110.3775,
+  "lat": -7.7713
+ },
+ {
+  "id": "pl-2",
+  "name": "Keraton Yogyakarta",
+  "lng": 110.3642,
+  "lat": -7.8053
+ },
+ {
+  "id": "pl-3",
+  "name": "Candi Prambanan",
+  "lng": 110.4915,
+  "lat": -7.752
+ },
+ {
+  "id": "pl-4",
+  "name": "Bandara YIA",
+  "lng": 110.0573,
+  "lat": -7.9004
+ },
+ {
+  "id": "pl-5",
+  "name": "Solo Balapan",
+  "lng": 110.8213,
+  "lat": -7.5568
+ },
+ {
+  "id": "pl-6",
+  "name": "Tugu Jogja",
+  "lng": 110.3658,
+  "lat": -7.7829
+ },
+ {
+  "id": "pl-7",
+  "name": "Bandara Adisutjipto",
+  "lng": 110.4315,
+  "lat": -7.788
+ },
+ {
+  "id": "pl-8",
+  "name": "Terminal Giwangan",
+  "lng": 110.3926,
+  "lat": -7.8339
+ },
+ {
+  "id": "pl-9",
+  "name": "Condongcatur",
+  "lng": 110.3958,
+  "lat": -7.7535
+ }
+]

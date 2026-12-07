@@ -1,0 +1,12 @@
+{
+  "name": "MiniJogja 3D",
+  "short_name": "MiniJogja",
+  "description": "Radar transit 3D realtime Yogyakarta: KRL, KA Bandara YIA, TransJogja.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1020",
+  "theme_color": "#0B1020",
+  "lang": "id",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
