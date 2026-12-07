@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { Megaphone, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTransitStore } from "@/store/useTransitStore";
 import MapActionButtons from "@/components/hud/MapActionButtons";
@@ -59,17 +60,28 @@ function NearbyPeek() {
   }, [user]);
 
   return (
-    <div className="glass pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 !rounded-b-none px-4 pb-4 pt-2 lg:hidden">
+    <div
+      className="glass pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 !rounded-b-none px-3.5 pt-2 lg:hidden"
+      style={{ paddingBottom: "max(0.85rem, env(safe-area-inset-bottom))" }}
+    >
       <div className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-white/30" />
       <button
-        className="min-w-0 flex-1 pt-2 text-left text-[13px]"
+        className="min-w-0 flex-1 truncate pt-2 text-left text-[12.5px]"
         onClick={() => near && openStop(near.id)}
         disabled={!near}
       >
-        <span className="muted">{user ? "Terdekat: " : "Stasiun/Halte populer: "}</span>
-        <strong>{near ? `${near.name} (${Math.round(near.distance_m)}m)` : "Stasiun Yogyakarta (Tugu)"}</strong>
+        <span className="muted">{user ? "Terdekat: " : "Populer: "}</span>
+        <strong>{near ? `${near.name} (${Math.round(near.distance_m)}m)` : "Stasiun Tugu"}</strong>
       </button>
-      <button className="pill mt-2 bg-[#06B6D4] text-white" onClick={() => openSheet("report")}>
+      <button
+        className="pill glass mt-2 flex shrink-0 items-center gap-1 !px-2.5"
+        onClick={() => openSheet("report")}
+        aria-label="Bagikan GPS"
+      >
+        <Radio className="h-3.5 w-3.5 text-[#06B6D4]" />
+        <span>GPS</span>
+      </button>
+      <button className="pill mt-2 shrink-0 bg-[#06B6D4] font-semibold text-white" onClick={() => openSheet("report")}>
         Lapor
       </button>
     </div>
@@ -89,12 +101,14 @@ export default function HudRoot() {
       <MapActionButtons />
       <TimeControlDock />
 
-      <div className="pointer-events-auto fixed bottom-[150px] right-3 z-20 flex flex-col items-end gap-2 lg:bottom-4">
-        <button className="pill glass py-2.5" onClick={() => openSheet("report")}>
-          📡 Bagikan GPS
+      <div className="pointer-events-auto fixed bottom-4 right-3 z-20 hidden flex-col items-end gap-2 lg:flex">
+        <button className="pill glass flex items-center gap-1.5 py-2.5" onClick={() => openSheet("report")}>
+          <Radio className="h-3.5 w-3.5 text-[#06B6D4]" />
+          <span>Bagikan GPS</span>
         </button>
-        <button className="pill bg-[#06B6D4] py-2.5 font-semibold text-white shadow-lg" onClick={() => openSheet("report")}>
-          ✋ Lapor Kondisi
+        <button className="pill flex items-center gap-1.5 bg-[#06B6D4] py-2.5 font-semibold text-white shadow-lg" onClick={() => openSheet("report")}>
+          <Megaphone className="h-3.5 w-3.5" />
+          <span>Lapor Kondisi</span>
         </button>
       </div>
 

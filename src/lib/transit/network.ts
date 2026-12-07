@@ -1,12 +1,11 @@
 import * as turf from "@turf/turf";
-import type { Place, RouteDef, Stop } from "@/types/transit";
-import stopsJson from "@/data/seed/stops.json";
-import routesJson from "@/data/seed/routes.json";
-import placesJson from "@/data/seed/places.json";
+import type { RouteDef } from "@/types/transit";
+import { JOGJA_LANDMARKS, JOGJA_PLACES, JOGJA_ROUTES, JOGJA_STOPS } from "@/data/seed/jogja-transit";
 
-export const STOPS = stopsJson as Stop[];
-export const ROUTES = routesJson as unknown as RouteDef[];
-export const PLACES = placesJson as Place[];
+export const STOPS = JOGJA_STOPS;
+export const ROUTES = JOGJA_ROUTES;
+export const PLACES = JOGJA_PLACES;
+export const LANDMARKS = JOGJA_LANDMARKS;
 export const STOP_BY_ID = new Map(STOPS.map((s) => [s.id, s]));
 
 export interface Timeline {

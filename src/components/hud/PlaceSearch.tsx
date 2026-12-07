@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PLACES, STOPS } from "@/lib/transit/network";
+import { Landmark, MapPin, Search, TrainFront } from "lucide-react";
+import { LANDMARKS, PLACES, STOPS } from "@/lib/transit/network";
 
 export interface PlaceItem {
-  kind: "stop" | "place";
+  kind: "stop" | "place" | "landmark";
   id: string;
   name: string;
   lng: number;
@@ -12,6 +13,7 @@ export interface PlaceItem {
 }
 
 const ALL: PlaceItem[] = [
+  ...LANDMARKS.map((l) => ({ kind: "landmark" as const, id: l.id, name: l.name, lng: l.lng, lat: l.lat })),
   ...STOPS.map((s) => ({ kind: "stop" as const, id: s.id, name: s.name, lng: s.lng, lat: s.lat })),
   ...PLACES.map((p) => ({ kind: "place" as const, id: p.id, name: p.name, lng: p.lng, lat: p.lat })),
 ];
@@ -31,12 +33,13 @@ export default function PlaceSearch({
   const [open, setOpen] = useState(false);
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return [];
+    if (!t) return ALL.slice(0, 5);
     return ALL.filter((p) => p.name.toLowerCase().includes(t)).slice(0, 6);
   }, [q]);
 
   return (
     <div className={`relative ${className}`}>
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
       <input
         value={open ? q : (value ?? q)}
         onFocus={() => {
@@ -47,7 +50,7 @@ export default function PlaceSearch({
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="glass w-full px-4 py-2.5 text-[14px] outline-none placeholder:text-[var(--text-muted)]"
+        className="glass w-full py-2.5 pl-9 pr-4 text-[13.5px] outline-none placeholder:text-[var(--text-muted)]"
       />
       {open && results.length > 0 && (
         <ul className="glass absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden p-1">
@@ -61,10 +64,16 @@ export default function PlaceSearch({
                   setQ("");
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/10"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/10"
               >
-                <span aria-hidden>{r.kind === "stop" ? "🚉" : "📍"}</span>
-                <span>{r.name}</span>
+                {r.kind === "stop" ? (
+                  <TrainFront className="h-4 w-4 shrink-0 text-[#06B6D4]" />
+                ) : r.kind === "landmark" ? (
+                  <Landmark className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+                ) : (
+                  <MapPin className="h-4 w-4 shrink-0 opacity-70" />
+                )}
+                <span className="truncate">{r.name}</span>
               </button>
             </li>
           ))}

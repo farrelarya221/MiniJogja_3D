@@ -10,7 +10,7 @@ interface LngLat {
 const WALK_KMH = 4.5;
 const DETOUR = 1.3;
 const MAX_ACCESS_KM = 2;
-const MAX_TRANSFER_WALK_KM = 0.8;
+const MAX_TRANSFER_WALK_KM = 1.1;
 const MAX_DIRECT_WALK_KM = 1.5;
 const RUPIAH_PER_MIN = 50;
 

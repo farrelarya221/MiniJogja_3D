@@ -1,14 +1,16 @@
 "use client";
 
+import type { ComponentType } from "react";
+import { Bus, Layers, Plane, TrainFront } from "lucide-react";
 import { MODE_LABEL } from "@/lib/format";
 import { useTransitStore } from "@/store/useTransitStore";
 import type { ModeFilter } from "@/types/transit";
 
-const ITEMS: { key: ModeFilter; label: string; color: string }[] = [
-  { key: "ALL", label: "Semua", color: "#64748b" },
-  { key: "KRL", label: MODE_LABEL.KRL, color: "#E11D48" },
-  { key: "KA_BANDARA", label: MODE_LABEL.KA_BANDARA, color: "#0284C7" },
-  { key: "TRANSJOGJA", label: MODE_LABEL.TRANSJOGJA, color: "#10B981" },
+const ITEMS: { key: ModeFilter; label: string; color: string; Icon: ComponentType<{ className?: string }> }[] = [
+  { key: "ALL", label: "Semua", color: "#64748b", Icon: Layers },
+  { key: "KRL", label: MODE_LABEL.KRL, color: "#E11D48", Icon: TrainFront },
+  { key: "KA_BANDARA", label: MODE_LABEL.KA_BANDARA, color: "#0284C7", Icon: Plane },
+  { key: "TRANSJOGJA", label: MODE_LABEL.TRANSJOGJA, color: "#10B981", Icon: Bus },
 ];
 
 export default function ModeFilterPills() {
@@ -18,15 +20,17 @@ export default function ModeFilterPills() {
     <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="Filter moda">
       {ITEMS.map((it) => {
         const active = filter === it.key;
+        const Icon = it.Icon;
         return (
           <button
             key={it.key}
             onClick={() => setFilter(it.key)}
             aria-pressed={active}
-            className="pill glass"
+            className="pill glass flex items-center gap-1.5"
             style={active ? { background: it.color, color: "#fff", borderColor: it.color } : undefined}
           >
-            {it.label}
+            <Icon className="h-3.5 w-3.5" />
+            <span>{it.label}</span>
           </button>
         );
       })}

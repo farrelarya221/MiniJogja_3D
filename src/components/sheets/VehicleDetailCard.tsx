@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
+import { Eye, Orbit, Video } from "lucide-react";
 import { countdown } from "@/lib/format";
 import { NET_BY_ID, STOP_BY_ID } from "@/lib/transit/network";
 import { vehicleRegistry } from "@/lib/transit/vehicleRegistry";
@@ -8,10 +9,10 @@ import { useTransitStore } from "@/store/useTransitStore";
 import type { CameraMode } from "@/types/transit";
 import SheetShell from "./SheetShell";
 
-const CAMS: { key: CameraMode; label: string }[] = [
-  { key: "follow", label: "Follow" },
-  { key: "heli", label: "Helikopter" },
-  { key: "cab", label: "Cab View" },
+const CAMS: { key: CameraMode; label: string; Icon: ComponentType<{ className?: string }> }[] = [
+  { key: "follow", label: "Follow", Icon: Video },
+  { key: "heli", label: "Helicopter", Icon: Orbit },
+  { key: "cab", label: "Cab View", Icon: Eye },
 ];
 
 export default function VehicleDetailCard() {
@@ -69,14 +70,15 @@ export default function VehicleDetailCard() {
       </dl>
       <h3 className="muted pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider">Mode kamera</h3>
       <div className="flex gap-2">
-        {CAMS.map((c) => (
+        {CAMS.map(({ key, label, Icon }) => (
           <button
-            key={c.key}
-            onClick={() => setCamera(camera === c.key ? "none" : c.key)}
-            aria-pressed={camera === c.key}
-            className={`pill flex-1 ${camera === c.key ? "bg-[#06B6D4] text-white" : "glass"}`}
+            key={key}
+            onClick={() => setCamera(camera === key ? "none" : key)}
+            aria-pressed={camera === key}
+            className={`pill flex flex-1 items-center justify-center gap-1.5 ${camera === key ? "bg-[#06B6D4] text-white" : "glass"}`}
           >
-            {c.label}
+            <Icon className="h-3.5 w-3.5" />
+            <span>{label}</span>
           </button>
         ))}
       </div>

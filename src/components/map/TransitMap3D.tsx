@@ -6,8 +6,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { setMapInstance } from "@/lib/geo/mapRef";
 import { getSimSeconds } from "@/lib/time/timeEngine";
 import { solarLook, type SolarLook } from "@/lib/time/solar";
-import { NETS, NET_BY_ID, ROUTES, STOPS } from "@/lib/transit/network";
-import { pointAtKm } from "@/lib/transit/trainArticulation";
+import { LANDMARKS, NETS, NET_BY_ID, ROUTES, STOPS } from "@/lib/transit/network";
+import { carPoses, pointAtKm } from "@/lib/transit/trainArticulation";
 import { vehicleRegistry } from "@/lib/transit/vehicleRegistry";
 import { useTransitStore } from "@/store/useTransitStore";
 import { createVehicleLayer } from "./ThreeVehicleLayer";
@@ -41,7 +41,7 @@ export default function TransitMap3D() {
       style: STYLE_URL,
       center: CENTER,
       zoom: 15.3,
-      pitch: 60,
+      pitch: 58,
       bearing: -18,
       maxPitch: 85,
       attributionControl: { compact: true },
@@ -176,6 +176,30 @@ export default function TransitMap3D() {
         paint: { "text-color": "#e2e8f0", "text-halo-color": "#0f172a", "text-halo-width": 1.4 },
       });
 
+      const landmarkFc: FC = {
+        type: "FeatureCollection",
+        features: LANDMARKS.map((lm) => ({
+          type: "Feature",
+          properties: { id: lm.id, name: `★ ${lm.name}` },
+          geometry: { type: "Point", coordinates: [lm.lng, lm.lat] },
+        })),
+      };
+      map.addSource("landmarks", { type: "geojson", data: landmarkFc });
+      map.addLayer({
+        id: "landmarks-label",
+        type: "symbol",
+        source: "landmarks",
+        minzoom: 13,
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": labelFont,
+          "text-size": 11.5,
+          "text-offset": [0, -1.6],
+          "text-anchor": "bottom",
+        },
+        paint: { "text-color": "#fbbf24", "text-halo-color": "#0f172a", "text-halo-width": 1.6 },
+      });
+
       map.addSource("route-highlight", { type: "geojson", data: EMPTY });
       map.addLayer({
         id: "route-highlight-casing",
@@ -216,14 +240,18 @@ export default function TransitMap3D() {
       vehicleLayer = createVehicleLayer(map);
       map.addLayer(vehicleLayer);
       readyRef.current = true;
-      applyLook();
+      applyLook(true);
       applyFilter(store.getState().modeFilter);
     });
 
-    // ---- pencahayaan dinamis (tiap 10 dtk) ----
-    const applyLook = () => {
+    // ---- pencahayaan dinamis mengikuti fase jam WIB & scrubber ----
+    let lastLookKey = "";
+    const applyLook = (forceUpdate = false) => {
       const s = store.getState();
       const lk = solarLook(getSimSeconds(), s.theme);
+      const key = `${lk.phase}:${s.theme}`;
+      if (!forceUpdate && key === lastLookKey) return;
+      lastLookKey = key;
       setLook(lk);
       document.documentElement.dataset.theme = lk.isDay ? "day" : "night";
       if (!readyRef.current) return;
@@ -234,9 +262,9 @@ export default function TransitMap3D() {
         if (l.type === "fill-extrusion") map.setPaintProperty(l.id, "fill-extrusion-color", lk.buildingColor);
       }
     };
-    const lightTimer = setInterval(applyLook, 10_000);
+    const lightTimer = setInterval(() => applyLook(false), 1000);
     const unsubTheme = store.subscribe((s, p) => {
-      if (s.theme !== p.theme) applyLook();
+      if (s.theme !== p.theme) applyLook(true);
     });
 
     const applyFilter = (m: string) => {
@@ -249,30 +277,48 @@ export default function TransitMap3D() {
       map.setFilter("stops-label", sf);
     };
 
-    // ---- interaksi klik: halte > armada ----
+    // ---- interaksi klik/tap: landmark > halte > armada (radius sentuh lebih lega di layar HP) ----
     map.on("click", (e) => {
-      const hit = map.queryRenderedFeatures(
-        [
-          [e.point.x - 10, e.point.y - 10],
-          [e.point.x + 10, e.point.y + 10],
-        ],
-        { layers: ["stops-circle"] },
-      )[0];
+      const touch = window.innerWidth < 768;
+      const pad = touch ? 16 : 10;
+      const bbox: [maplibregl.PointLike, maplibregl.PointLike] = [
+        [e.point.x - pad, e.point.y - pad],
+        [e.point.x + pad, e.point.y + pad],
+      ];
+      const lmHit = map.queryRenderedFeatures(bbox, { layers: ["landmarks-label"] })[0];
+      if (lmHit?.properties?.id) {
+        const lm = LANDMARKS.find((x) => x.id === String(lmHit.properties.id));
+        if (lm) {
+          map.flyTo({ center: [lm.lng, lm.lat], zoom: 17, pitch: 64, duration: 1400 });
+          store.getState().showToast(`${lm.name} · ${lm.subtitle}`);
+          return;
+        }
+      }
+      const hit = map.queryRenderedFeatures(bbox, { layers: ["stops-circle"] })[0];
       if (hit?.properties?.id) {
         store.getState().openStop(String(hit.properties.id));
         map.flyTo({ center: (hit.geometry as GeoJSON.Point).coordinates as [number, number], zoom: Math.max(map.getZoom(), 15.5), duration: 1200 });
         return;
       }
       let best: string | null = null;
-      let bestD = 30;
+      let bestD = touch ? 42 : 30;
       const filter = store.getState().modeFilter;
+      const zoom = map.getZoom();
+      const sf = Math.min(4.5, Math.max(1, Math.pow(2, 14.4 - zoom)));
       for (const [id, v] of vehicleRegistry) {
         if (filter !== "ALL" && filter !== v.mode) continue;
-        const p = map.project([v.lng, v.lat]);
-        const d = Math.hypot(p.x - e.point.x, p.y - e.point.y);
-        if (d < bestD) {
-          bestD = d;
-          best = id;
+        const net = NET_BY_ID.get(v.routeId);
+        const pts =
+          net && v.cars > 1
+            ? carPoses(net, v.headKm, v.cars, 0.022 * sf, v.direction === "INBOUND")
+            : [{ lng: v.lng, lat: v.lat }];
+        for (const pt of pts) {
+          const p = map.project([pt.lng, pt.lat]);
+          const d = Math.hypot(p.x - e.point.x, p.y - e.point.y);
+          if (d < bestD) {
+            bestD = d;
+            best = id;
+          }
         }
       }
       if (best) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Compass, LocateFixed, SunMoon } from "lucide-react";
 import { getMap } from "@/lib/geo/mapRef";
 import { useTransitStore } from "@/store/useTransitStore";
 
@@ -27,24 +28,25 @@ export default function MapActionButtons() {
   const nextTheme = theme === "auto" ? "day" : theme === "day" ? "night" : "auto";
   const themeLabel = theme === "auto" ? "Auto" : theme === "day" ? "Siang" : "Malam";
 
-  const btn = "glass flex h-10 w-10 items-center justify-center text-[12px] font-bold";
+  const btn = "glass flex h-10 w-10 items-center justify-center text-[12px] font-bold transition hover:scale-105 active:scale-95";
   return (
-    <div className="pointer-events-auto fixed right-3 top-[132px] z-20 flex flex-col gap-2 lg:top-16">
-      <button className={btn} onClick={() => set3D(!is3D)} aria-label="Ganti mode 3D atau 2D">
+    <div className="pointer-events-auto fixed right-3 top-[148px] z-20 flex flex-col gap-2 lg:top-16">
+      <button className={btn} onClick={() => set3D(!is3D)} aria-label="Ganti mode 3D atau 2D" title="Toggle 3D / 2D">
         {is3D ? "2D" : "3D"}
       </button>
-      <button className={btn} onClick={locate} aria-label="Lokasi saya">
-        ◎
+      <button className={btn} onClick={locate} aria-label="Lokasi saya" title="Lokasi Saya">
+        <LocateFixed className="h-4 w-4" />
       </button>
       <button
         className={btn}
         onClick={() => getMap()?.easeTo({ bearing: 0, duration: 700 })}
         aria-label="Reset arah ke utara"
+        title="Reset Utara"
       >
-        N
+        <Compass className="h-4 w-4" />
       </button>
       <button className={btn} onClick={() => setTheme(nextTheme)} aria-label={`Tema: ${themeLabel}`} title={`Tema: ${themeLabel}`}>
-        ◐
+        <SunMoon className="h-4 w-4" />
       </button>
     </div>
   );

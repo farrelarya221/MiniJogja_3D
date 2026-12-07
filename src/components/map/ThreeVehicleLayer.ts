@@ -12,6 +12,7 @@ import { delayByRoute, useTransitStore } from "@/store/useTransitStore";
 import type { LiveReport, Mode } from "@/types/transit";
 import { createBeaconLayer } from "./StationBeaconLayer";
 import { createRainLayer } from "./WeatherParticleLayer";
+import { createLandmarkLayer } from "./JogjaLandmarkLayer";
 
 type Kind = "KRL" | "YIA" | "BUS";
 const CAR_LEN: Record<Kind, number> = { KRL: 20, YIA: 20, BUS: 11 };
@@ -34,7 +35,8 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
 
   const beacons = createBeaconLayer();
   const rain = createRainLayer();
-  scene.add(beacons.group, rain.object);
+  const landmarks = createLandmarkLayer();
+  scene.add(landmarks.group, beacons.group, rain.object);
   const forceRain = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("rain") === "1";
 
   const boxCache = new Map<string, THREE.BoxGeometry>();
@@ -197,6 +199,7 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
         pool.delete(id);
       }
 
+      landmarks.update(look.night, zoom);
       beacons.update(sf, Date.now(), st.reports, st.flashStopId);
       const w = st.weather;
       const raining = forceRain || Boolean(w?.ok && ((w.precipitation ?? 0) > 0 || (w.code ?? 0) >= 51));
@@ -226,6 +229,7 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
       beamGeo.dispose();
       ringGeo.dispose();
       beacons.dispose();
+      landmarks.dispose();
       rain.dispose();
       renderer?.dispose();
       renderer = null;
