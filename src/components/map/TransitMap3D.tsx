@@ -39,6 +39,7 @@ export default function TransitMap3D() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const readyRef = useRef(false);
+  const first3DRef = useRef(true);
   const [look, setLook] = useState<SolarLook | null>(null);
   const modeFilter = useTransitStore((s) => s.modeFilter);
   const is3D = useTransitStore((s) => s.is3D);
@@ -49,6 +50,7 @@ export default function TransitMap3D() {
   // ---- init peta ----
   useEffect(() => {
     if (!containerRef.current) return;
+    const mobile = window.innerWidth < 768;
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: STYLE_URL,
@@ -57,6 +59,8 @@ export default function TransitMap3D() {
       pitch: 58,
       bearing: -18,
       maxPitch: 85,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2),
+      antialias: !mobile,
       attributionControl: { compact: true },
     });
     requestAnimationFrame(() => map.resize());
@@ -335,6 +339,7 @@ export default function TransitMap3D() {
         map.setLayoutProperty("cctv-circle", "visibility", v);
         map.setLayoutProperty("cctv-label", "visibility", v);
       }
+      if (s.cameraMode !== p.cameraMode) syncCamLoop(s.cameraMode !== "none");
     });
 
     const applyFilter = (m: string) => {
@@ -424,14 +429,17 @@ export default function TransitMap3D() {
     map.on("rotatestart", stopTracking);
     map.on("pitchstart", stopTracking);
 
-    // ---- loop kamera tracking (terpisah dari render layer) ----
+    // ---- loop kamera tracking: HANYA aktif saat Follow / Heli / Cab dipilih ----
     const camLoop = () => {
+      const s = store.getState();
+      if (s.cameraMode === "none" || !s.selectedVehicleId) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(camLoop);
       const now = performance.now();
       const dt = Math.min(0.1, (now - lastT) / 1000);
       lastT = now;
-      const s = store.getState();
-      if (s.cameraMode === "none" || !s.selectedVehicleId) return;
       const v = vehicleRegistry.get(s.selectedVehicleId);
       const net = v && NET_BY_ID.get(v.routeId);
       if (!v || !net) return;
@@ -458,7 +466,15 @@ export default function TransitMap3D() {
         zoom: map.getZoom() + (zoom - map.getZoom()) * Math.min(1, dt * 3),
       });
     };
-    raf = requestAnimationFrame(camLoop);
+    const syncCamLoop = (active: boolean) => {
+      if (active && !raf) {
+        lastT = performance.now();
+        raf = requestAnimationFrame(camLoop);
+      } else if (!active && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
 
     return () => {
       disposed = true;
@@ -487,6 +503,10 @@ export default function TransitMap3D() {
 
   // ---- toggle 3D/2D ----
   useEffect(() => {
+    if (first3DRef.current) {
+      first3DRef.current = false;
+      return;
+    }
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? map.getBearing() : 0, duration: 800 });

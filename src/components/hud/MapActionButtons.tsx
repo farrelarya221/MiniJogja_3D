@@ -56,7 +56,7 @@ export default function MapActionButtons() {
         aria-pressed={showCctv}
         aria-label={showCctv ? "Sembunyikan titik CCTV" : "Tampilkan titik CCTV"}
         title="Titik CCTV"
-        style={showCctv ? { background: "#F97316", color: "#fff", borderColor: "#F97316" } : undefined}
+        style={showCctv ? { background: "#C2410C", color: "#fff", borderColor: "#C2410C" } : undefined}
       >
         <Cctv className="h-4 w-4" />
       </button>

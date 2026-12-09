@@ -89,7 +89,7 @@ export default function RoutePlannerSheet() {
         <button
           onClick={search}
           disabled={!from || !to || loading}
-          className="pill bg-[#06B6D4] py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"
+          className="pill bg-[#0E7490] py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"
         >
           {loading ? "Lagi nyari rute…" : "Cari rute"}
         </button>

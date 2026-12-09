@@ -50,7 +50,7 @@ export default function VehicleDetailCard() {
       <p className="muted pb-2 text-[13px]">{net.route.name}</p>
       <span
         className="pill inline-block text-white"
-        style={{ background: live ? "#06B6D4" : "#475569" }}
+        style={{ background: live ? "#0E7490" : "#475569" }}
       >
         {live ? "LIVE GPS · dari penumpang di dalam" : "Estimasi Jadwal · sinkron otomatis"}
       </span>
@@ -75,7 +75,7 @@ export default function VehicleDetailCard() {
             key={key}
             onClick={() => setCamera(camera === key ? "none" : key)}
             aria-pressed={camera === key}
-            className={`pill flex flex-1 items-center justify-center gap-1.5 ${camera === key ? "bg-[#06B6D4] text-white" : "glass"}`}
+            className={`pill flex flex-1 items-center justify-center gap-1.5 ${camera === key ? "bg-[#0E7490] text-white" : "glass"}`}
           >
             <Icon className="h-3.5 w-3.5" />
             <span>{label}</span>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import * as turf from "@turf/turf";
+import { distKm } from "@/lib/geo/fastGeo";
 import { STOPS } from "@/lib/transit/network";
 import { getServerSupabase } from "@/lib/supabase/server";
 
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     type: s.type,
     lng: s.lng,
     lat: s.lat,
-    distance_m: Math.round(turf.distance([lng, lat], [s.lng, s.lat], { units: "meters" })),
+    distance_m: Math.round(distKm([lng, lat], [s.lng, s.lat]) * 1000),
   }))
     .filter((s) => s.distance_m <= radius)
     .sort((a, b) => a.distance_m - b.distance_m)

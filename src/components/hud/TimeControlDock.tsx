@@ -25,7 +25,7 @@ export default function TimeControlDock() {
   const live = mounted ? isLive() : true;
   const speed = mounted ? getSpeed() : 1;
   const btn = (active: boolean) =>
-    `pill ${active ? "bg-[#06B6D4] text-white" : "glass"}`;
+    `pill ${active ? "bg-[#0E7490] text-white" : "glass"}`;
 
   return (
     <div className="pointer-events-auto fixed bottom-[68px] left-1/2 z-20 max-w-[calc(100vw-24px)] -translate-x-1/2 lg:bottom-4">
@@ -57,8 +57,9 @@ export default function TimeControlDock() {
                 setSim(Number(e.target.value));
                 force((n) => n + 1);
               }}
-              className="h-1 flex-1 accent-[#06B6D4]"
+              className="h-1 flex-1 accent-[#0E7490]"
               aria-label="Geser waktu"
+              aria-valuetext={`${fmtClock(sim, false)} WIB`}
             />
             <span className="num muted text-[11px]">23:00</span>
           </div>

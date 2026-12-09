@@ -110,7 +110,7 @@ export default function StopBoardSheet() {
 
       <div className="flex items-center justify-between pb-1">
         <h3 className="muted text-[11px] font-medium uppercase tracking-wider">Laporan penumpang · 30 menit</h3>
-        <button onClick={() => openSheet("report")} className="pill bg-[#06B6D4] text-white">
+        <button onClick={() => openSheet("report")} className="pill bg-[#0E7490] text-white">
           Lapor
         </button>
       </div>

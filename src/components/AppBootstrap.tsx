@@ -14,37 +14,46 @@ export default function AppBootstrap() {
     const st = useTransitStore.getState;
 
     const tick = () => {
+      if (document.hidden) return;
       const sec = getSimSeconds();
       st().setClock(fmtClock(sec), solarLook(sec, st().theme).isDay);
     };
     tick();
     const clock = setInterval(tick, 1000);
 
-    const loadWeather = async () => {
-      try {
-        const w = (await (await fetch("/api/weather")).json()) as Weather;
-        st().setWeather(w);
-      } catch {
-        /* offline: biarkan */
-      }
-    };
-    void loadWeather();
-    const weather = setInterval(loadWeather, 15 * 60_000);
+    let unsub = () => {};
+    let weather: ReturnType<typeof setInterval> | null = null;
 
-    void realtime.fetchActiveReports().then((r) => st().setReports(r));
-    const unsub = realtime.subscribe(
-      (r) => st().upsertReport(r),
-      (p) => st().upsertPing(p),
-    );
+    // Tunda fetch sekunder ~500 ms agar hidrasi & muatan awal peta tidak terganggu
+    const bootTimer = setTimeout(() => {
+      const loadWeather = async () => {
+        try {
+          const w = (await (await fetch("/api/weather")).json()) as Weather;
+          st().setWeather(w);
+        } catch {
+          /* offline: biarkan */
+        }
+      };
+      void loadWeather();
+      weather = setInterval(loadWeather, 15 * 60_000);
+
+      void realtime.fetchActiveReports().then((r) => st().setReports(r));
+      unsub = realtime.subscribe(
+        (r) => st().upsertReport(r),
+        (p) => st().upsertPing(p),
+      );
+
+      if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+        navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      }
+    }, 500);
+
     const cleanup = setInterval(() => st().cleanup(), 30_000);
 
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-    }
-
     return () => {
+      clearTimeout(bootTimer);
       clearInterval(clock);
-      clearInterval(weather);
+      if (weather) clearInterval(weather);
       clearInterval(cleanup);
       unsub();
     };

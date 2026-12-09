@@ -1,4 +1,4 @@
-import * as turf from "@turf/turf";
+import { distKm as geoDistKm, slicePolyline } from "@/lib/geo/fastGeo";
 import { NETS, STOPS, STOP_BY_ID } from "@/lib/transit/network";
 import type { RouteLeg, RouteOption } from "@/types/transit";
 
@@ -47,7 +47,7 @@ function walkMinutes(km: number) {
 }
 
 function distKm(a: LngLat, b: LngLat) {
-  return turf.distance([a.lng, a.lat], [b.lng, b.lat], { units: "kilometers" });
+  return geoDistKm([a.lng, a.lat], [b.lng, b.lat]);
 }
 
 let built = false;
@@ -221,7 +221,7 @@ function search(from: LngLat, to: LngLat, kind: Kind): RouteOption | null {
     const net = NETS[ride.ri];
     const a = STOP_BY_ID.get(ride.from)!;
     const b = STOP_BY_ID.get(ride.to)!;
-    const sl = turf.lineSlice([a.lng, a.lat], [b.lng, b.lat], net.line);
+    const sl = slicePolyline(net.route.shape, net.cum, [a.lng, a.lat], [b.lng, b.lat]);
     legs.push({
       type: "RIDE",
       mode: net.route.mode,
@@ -231,7 +231,7 @@ function search(from: LngLat, to: LngLat, kind: Kind): RouteOption | null {
       toName: name(ride.to),
       minutes: Math.max(1, Math.round(ride.minutes + pendingWait)),
       fare: pendingFare,
-      geometry: sl.geometry.coordinates as [number, number][],
+      geometry: sl,
     });
     ride = null;
     pendingWait = 0;

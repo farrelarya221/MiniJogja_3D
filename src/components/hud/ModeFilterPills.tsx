@@ -7,10 +7,10 @@ import { useTransitStore } from "@/store/useTransitStore";
 import type { ModeFilter } from "@/types/transit";
 
 const ITEMS: { key: ModeFilter; label: string; color: string; Icon: ComponentType<{ className?: string }> }[] = [
-  { key: "ALL", label: "Semua", color: "#64748b", Icon: Layers },
-  { key: "KRL", label: MODE_LABEL.KRL, color: "#E11D48", Icon: TrainFront },
-  { key: "KA_BANDARA", label: MODE_LABEL.KA_BANDARA, color: "#0284C7", Icon: Plane },
-  { key: "TRANSJOGJA", label: MODE_LABEL.TRANSJOGJA, color: "#10B981", Icon: Bus },
+  { key: "ALL", label: "Semua", color: "#475569", Icon: Layers },
+  { key: "KRL", label: MODE_LABEL.KRL, color: "#BE123C", Icon: TrainFront },
+  { key: "KA_BANDARA", label: MODE_LABEL.KA_BANDARA, color: "#0369A1", Icon: Plane },
+  { key: "TRANSJOGJA", label: MODE_LABEL.TRANSJOGJA, color: "#047857", Icon: Bus },
 ];
 
 export default function ModeFilterPills() {
@@ -23,6 +23,7 @@ export default function ModeFilterPills() {
         const Icon = it.Icon;
         return (
           <button
+            type="button"
             key={it.key}
             onClick={() => setFilter(it.key)}
             aria-pressed={active}

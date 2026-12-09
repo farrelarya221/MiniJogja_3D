@@ -15,6 +15,7 @@ const TransitMap3D = dynamic(() => import("@/components/map/TransitMap3D"), {
 export default function Home() {
   return (
     <main className="fixed inset-0">
+      <h1 className="sr-only">MiniJogja 3D — Peta Transit 3D Realtime Yogyakarta</h1>
       <TransitMap3D />
       <HudRoot />
       <AppBootstrap />

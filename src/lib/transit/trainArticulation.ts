@@ -1,4 +1,4 @@
-import * as turf from "@turf/turf";
+import { bearingDeg } from "@/lib/geo/fastGeo";
 import type { RouteNet } from "@/lib/transit/network";
 
 export interface Pose {
@@ -31,7 +31,7 @@ export function pointAtKm(net: RouteNet, km: number): [number, number] {
 export function bearingAtKm(net: RouteNet, km: number, dir: 1 | -1): number {
   const a = pointAtKm(net, km - 0.004);
   const b = pointAtKm(net, km + 0.004);
-  const br = turf.bearing(a, b);
+  const br = bearingDeg(a, b);
   return dir === 1 ? br : br + 180;
 }
 

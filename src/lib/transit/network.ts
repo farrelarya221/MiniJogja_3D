@@ -1,4 +1,4 @@
-import * as turf from "@turf/turf";
+import { distKm, nearestOnPolyline } from "@/lib/geo/fastGeo";
 import type { RouteDef } from "@/types/transit";
 import { JOGJA_LANDMARKS, JOGJA_PLACES, JOGJA_ROUTES, JOGJA_STOPS } from "@/data/seed/jogja-transit";
 
@@ -17,7 +17,6 @@ export interface Timeline {
 
 export interface RouteNet {
   route: RouteDef;
-  line: ReturnType<typeof turf.lineString>;
   cum: number[]; // jarak kumulatif (km) tiap vertex shape
   lengthKm: number;
   stopKm: number[]; // km halte dari awal rute (urutan stopIds)
@@ -38,24 +37,22 @@ function buildTimeline(stopKm: number[], speedKmh: number, dwellSec: number): Ti
 }
 
 function build(route: RouteDef): RouteNet {
-  const line = turf.lineString(route.shape);
   const cum = [0];
   for (let i = 1; i < route.shape.length; i++) {
-    cum.push(cum[i - 1] + turf.distance(route.shape[i - 1], route.shape[i], { units: "kilometers" }));
+    cum.push(cum[i - 1] + distKm(route.shape[i - 1], route.shape[i]));
   }
   const lengthKm = cum[cum.length - 1];
   let prev = 0;
   const stopKm = route.stopIds.map((id) => {
     const s = STOP_BY_ID.get(id)!;
-    const np = turf.nearestPointOnLine(line, [s.lng, s.lat], { units: "kilometers" });
-    const km = Math.max(prev, Number(np.properties.location ?? 0));
+    const np = nearestOnPolyline(route.shape, cum, [s.lng, s.lat]);
+    const km = Math.max(prev, np.km);
     prev = km;
     return km;
   });
   const rev = stopKm.map((k) => lengthKm - k).reverse();
   return {
     route,
-    line,
     cum,
     lengthKm,
     stopKm,

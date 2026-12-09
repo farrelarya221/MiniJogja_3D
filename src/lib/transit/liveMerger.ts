@@ -1,4 +1,4 @@
-import * as turf from "@turf/turf";
+import { nearestOnPolyline } from "@/lib/geo/fastGeo";
 import { NET_BY_ID } from "@/lib/transit/network";
 import { bearingAtKm, pointAtKm } from "@/lib/transit/trainArticulation";
 import type { ActivePing, VehicleRenderState, VehicleSnapshot } from "@/types/transit";
@@ -21,9 +21,9 @@ function matchPings(snaps: VehicleSnapshot[], pings: Iterable<ActivePing>, nowMs
     if (nowMs - Date.parse(p.updated_at) > PING_FRESH_MS) continue;
     const net = NET_BY_ID.get(p.route_id);
     if (!net) continue;
-    const np = turf.nearestPointOnLine(net.line, [p.lng, p.lat], { units: "kilometers" });
-    if (Number(np.properties.dist ?? 99) > MAX_OFF_LINE_KM) continue;
-    const km = Number(np.properties.location ?? 0);
+    const np = nearestOnPolyline(net.route.shape, net.cum, [p.lng, p.lat]);
+    if (np.distKm > MAX_OFF_LINE_KM) continue;
+    const km = np.km;
     let best: VehicleSnapshot | undefined;
     let bestD = Infinity;
     for (const s of snaps) {

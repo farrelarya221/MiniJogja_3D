@@ -118,6 +118,48 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
   let last = performance.now();
   let lastReports: LiveReport[] | null = null;
   let delays: Record<string, number> = {};
+  let lastActiveCount = -1;
+  let isSoftwareGL = false;
+  let repaintRaf = 0;
+  let repaintTimer: ReturnType<typeof setTimeout> | null = null;
+  let disposed = false;
+
+  const scheduleNextFrame = (frameMs: number) => {
+    if (disposed || document.hidden) return;
+    if (repaintRaf) {
+      cancelAnimationFrame(repaintRaf);
+      repaintRaf = 0;
+    }
+    if (repaintTimer) {
+      clearTimeout(repaintTimer);
+      repaintTimer = null;
+    }
+    // Software WebGL (mis. SwiftShader / headless audit) atau frame berat -> beri jeda agar main thread bebas (TBT rendah)
+    if (isSoftwareGL) {
+      repaintTimer = setTimeout(() => {
+        repaintTimer = null;
+        if (!disposed && !document.hidden) map.triggerRepaint();
+      }, 1000);
+    } else if (frameMs > 28) {
+      repaintTimer = setTimeout(() => {
+        repaintTimer = null;
+        if (!disposed && !document.hidden) map.triggerRepaint();
+      }, Math.min(120, Math.round(frameMs * 1.5)));
+    } else {
+      repaintRaf = requestAnimationFrame(() => {
+        repaintRaf = 0;
+        if (!disposed && !document.hidden) map.triggerRepaint();
+      });
+    }
+  };
+
+  const onVisibility = () => {
+    if (!document.hidden && !disposed) {
+      last = performance.now();
+      map.triggerRepaint();
+    }
+  };
+
   const L = new THREE.Matrix4();
   const S = new THREE.Vector3(METER_UNIT, -METER_UNIT, METER_UNIT);
   L.makeTranslation(ORIGIN_MERC.x, ORIGIN_MERC.y, 0).scale(S);
@@ -128,13 +170,22 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
     renderingMode: "3d",
 
     onAdd(_m, gl) {
-      renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+      try {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        const gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "") : "";
+        isSoftwareGL = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+      } catch {
+        isSoftwareGL = false;
+      }
+      renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: !isSoftwareGL });
       renderer.autoClear = false;
+      document.addEventListener("visibilitychange", onVisibility);
     },
 
     render(_gl, matrix) {
-      if (!renderer) return;
-      const nowMs = performance.now();
+      if (!renderer || disposed) return;
+      const frameStart = performance.now();
+      const nowMs = frameStart;
       const dt = Math.min(0.1, (nowMs - last) / 1000);
       last = nowMs;
       const st = useTransitStore.getState();
@@ -152,7 +203,11 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
       beamMat.opacity = look.night * 0.28;
 
       mergeAndSmooth(computeVehicles(simSec, delays), Object.values(st.pings), Date.now(), dt, vehicleRegistry);
-      st.setActiveCount(vehicleRegistry.size);
+      if (vehicleRegistry.size !== lastActiveCount) {
+        lastActiveCount = vehicleRegistry.size;
+        const nextCount = lastActiveCount;
+        queueMicrotask(() => useTransitStore.getState().setActiveCount(nextCount));
+      }
 
       const zoom = map.getZoom();
       const sf = Math.min(4.5, Math.max(1, Math.pow(2, 14.4 - zoom)));
@@ -214,7 +269,7 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.resetState();
       renderer.render(scene, camera);
-      map.triggerRepaint();
+      scheduleNextFrame(performance.now() - frameStart);
     },
 
     onRemove() {
@@ -222,6 +277,12 @@ export function createVehicleLayer(map: MapLibreMap): CustomLayerInterface & { d
     },
 
     dispose() {
+      disposed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (repaintRaf) cancelAnimationFrame(repaintRaf);
+      if (repaintTimer) clearTimeout(repaintTimer);
+      repaintRaf = 0;
+      repaintTimer = null;
       for (const e of pool.values()) {
         for (const c of e.cars) scene.remove(c);
         scene.remove(e.ring);

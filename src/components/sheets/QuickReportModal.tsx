@@ -149,7 +149,7 @@ export default function QuickReportModal() {
         )}
         <button
           onClick={toggleGps}
-          className={`pill w-full py-2.5 text-[13px] font-semibold ${sharing ? "bg-[#EF4444] text-white" : "bg-[#06B6D4] text-white"}`}
+          className={`pill w-full py-2.5 text-[13px] font-semibold ${sharing ? "bg-[#B91C1C] text-white" : "bg-[#0E7490] text-white"}`}
         >
           {sharing ? "Berhenti bagikan GPS" : "Bagikan GPS (anonim)"}
         </button>

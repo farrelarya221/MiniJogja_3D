@@ -51,7 +51,7 @@ export default function CctvSheet() {
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
           />
-          <span className="pill livepulse pointer-events-none absolute left-2 top-2 bg-[#EF4444] !px-2 !py-0.5 text-[10px] font-bold text-white">
+          <span className="pill livepulse pointer-events-none absolute left-2 top-2 bg-[#B91C1C] !px-2 !py-0.5 text-[10px] font-bold text-white">
             ● LIVE
           </span>
         </div>
@@ -65,7 +65,7 @@ export default function CctvSheet() {
                 <button
                   key={cam.id}
                   onClick={() => switchCam(cam.id)}
-                  className={`pill shrink-0 !text-[11px] ${active ? "bg-[#EF4444] text-white" : "glass"}`}
+                  className={`pill shrink-0 !text-[11px] ${active ? "bg-[#B91C1C] text-white" : "glass"}`}
                 >
                   ● {cam.shortName}
                 </button>
@@ -113,7 +113,7 @@ export default function CctvSheet() {
           >
             <header className="flex items-center justify-between pb-3">
               <div className="flex items-center gap-2">
-                <span className="pill livepulse bg-[#EF4444] !px-2 !py-0.5 text-[10px] font-bold text-white">● LIVE</span>
+                <span className="pill livepulse bg-[#B91C1C] !px-2 !py-0.5 text-[10px] font-bold text-white">● LIVE</span>
                 <h2 className="text-[15px] font-semibold sm:text-[17px]">CCTV Wall · Koridor Tugu – Stasiun Tugu</h2>
               </div>
               <button onClick={() => setWallOpen(false)} aria-label="Tutup CCTV Wall" className="pill glass flex items-center justify-center !p-2">
