@@ -229,9 +229,9 @@ export default function TransitMap3D() {
         id: "cctv-circle",
         type: "circle",
         source: "cctv",
-        minzoom: 12,
+        minzoom: 9.5,
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 4, 16, 8],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4.5, 16, 8],
           "circle-color": ["case", ["==", ["get", "live"], 1], "#EF4444", "#F97316"],
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 2,
